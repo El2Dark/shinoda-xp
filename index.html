@@ -5,154 +5,197 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shinoda — Calculateur d'XP</title>
 <style>
-  :root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--txt:#e7e9ee;--mut:#9aa1ad;--acc:#f08a24;--ok:#4cc38a;--warn:#e5484d;--blue:#5ea8ff}
+  :root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--txt:#e7e9ee;--mut:#9aa1ad;--acc:#f08a24;--ok:#4cc38a;--warn:#e5484d;--sq:#55c7ff;--sqoff:#3a3f4a}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-  header{padding:28px 20px 8px;max-width:1150px;margin:auto}
-  h1{margin:0;font-size:26px}h1 span{color:var(--acc)}
-  header p{color:var(--mut);margin:6px 0 0}
-  main{max-width:1150px;margin:auto;padding:12px 20px 40px;display:grid;gap:16px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
-  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
-  h2{margin:0 0 12px;font-size:17px}
-  label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;color:var(--mut)}
-  input,select{background:#0f1218;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:140px;font:inherit}
-  .missions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .missions label{flex-direction:column;align-items:stretch;margin:0}
-  .missions input{width:100%}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
-  .kpi{background:#11141a;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-  .kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
-  .kpi small{color:var(--mut)}
-  .bar{height:10px;background:#0b0d11;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin-top:6px}
-  .bar i{display:block;height:100%;background:var(--acc)}
-  .note{color:var(--mut);font-size:13px}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:720px;margin:auto;padding:24px 16px 48px}
+  h1{margin:0 0 4px;font-size:26px}h1 span{color:var(--acc)}
+  .sub{color:var(--mut);margin:0 0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+  .step{font-weight:700;margin:0 0 10px}.step em{color:var(--acc);font-style:normal;margin-right:6px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row > *{flex:1;min-width:140px}
+  select,input{width:100%;background:#0f1218;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+  .lbl{color:var(--mut);font-size:14px;margin-bottom:4px}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tabs button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:#11141a;color:var(--mut);font:inherit;cursor:pointer}
+  .tabs button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+  .squares{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+  .squares b{width:28px;height:28px;border-radius:4px;background:var(--sqoff);cursor:pointer}
+  .squares b.on{background:var(--sq)}
+  .hint{color:var(--mut);font-size:14px;margin:6px 0 0}
+  .ms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .m{background:#11141a;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+  .m .n{font-size:20px;font-weight:700}
+  .m .x{color:var(--mut);font-size:13px}
+  .m .ctl{display:flex;justify-content:center;gap:8px;margin-top:6px}
+  .m button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#1f232c;color:var(--txt);font-size:18px;cursor:pointer}
+  .res{border-color:var(--acc)}
+  .big{font-size:34px;font-weight:800;color:var(--ok);line-height:1.1}
+  .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+  .kv:last-child{border:0}.kv span{color:var(--mut)}
+  .bar{height:12px;background:#0b0d11;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin:8px 0 2px}
+  .bar i{display:block;height:100%;background:var(--sq)}
   .warn{color:var(--warn)}.ok{color:var(--ok)}
-  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
-  th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-  th:first-child,td:first-child{text-align:left}
-  th{color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--card)}
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:14px}
+  summary{cursor:pointer;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;margin-top:10px}
+  th,td{padding:6px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}th{color:var(--mut)}
   tr.sel td{background:#2a1d10}
-  .scroll{overflow:auto;max-height:620px}
-  code{background:#0b0d11;padding:1px 5px;border-radius:4px;font-size:13px}
-  ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
-  a{color:var(--blue)}
+  .scroll{overflow:auto}
+  ul{padding-left:20px}li{margin:4px 0}
+  .small{font-size:13px;color:var(--mut)}
+  a{color:var(--sq)}code{background:#0b0d11;padding:1px 5px;border-radius:4px}
 </style>
 </head>
 <body>
-<header>
+<div class="wrap">
   <h1>Calculateur d'<span>XP</span> — Shinoda</h1>
-  <p>Combien d'XP rapporte une mission selon ton palier, ton grade, ta limite et le boost du serveur. Calculs repris du plugin ShinodaCore.</p>
-</header>
-<main>
-  <div class="grid">
-    <section>
-      <h2>Ton personnage</h2>
-      <label>Palier <input id="palier" type="number" min="1" max="40" value="5"></label>
-      <label>Grade ninja
-        <select id="grade">
-          <option>Genin</option><option>Chunin</option><option>Jonin</option><option>Kage</option>
-          <option value="autre">Autre grade (×1)</option>
-        </select>
-      </label>
-      <label>XP actuelle du palier ({pp}) <input id="pp" type="number" min="0" value="0"></label>
-      <label>Stock de limite actuel <input id="stock" type="number" min="0" placeholder="auto"></label>
-      <p class="note">Laisse le stock vide pour prendre la limite d'un jour du palier (cas d'un joueur qui a tout dépensé la veille). Tape <code>/palier</code> en jeu pour voir ton vrai « Stock accumulé ».</p>
-      <h2 style="margin-top:16px">Boost serveur (/scboost)</h2>
-      <label>Boost XP (%) <input id="bxp" type="number" min="0" value="0"></label>
-      <label>Boost limite (%) <input id="blim" type="number" min="0" value="0"></label>
-    </section>
-    <section>
-      <h2>Missions validées (!gm)</h2>
-      <div class="missions" id="missions"></div>
-      <p class="note">Les missions sont données dans l'ordre D → C → B → A → S → Training ; chacune est rognée par ce qui reste dans le stock.</p>
-      <h2 style="margin-top:16px">Résultat</h2>
-      <div class="kpis" id="kpis"></div>
-      <div id="detail" class="note" style="margin-top:10px"></div>
-    </section>
+  <p class="sub">Combien d'XP tu gagnes avec tes missions, et combien il te reste avant ta limite.</p>
+
+  <div class="card">
+    <p class="step"><em>1</em>Ton ninja</p>
+    <div class="row">
+      <div><div class="lbl">Palier</div><select id="palier"></select></div>
+      <div><div class="lbl">Grade</div>
+        <select id="grade"><option>Genin</option><option>Chunin</option><option>Jonin</option><option>Kage</option></select></div>
+    </div>
   </div>
 
-  <section>
-    <h2>XP gagnée par mission (avant limite)</h2>
-    <div class="scroll"><table id="tMission"></table></div>
-  </section>
+  <div class="card">
+    <p class="step"><em>2</em>Ta progression dans le palier</p>
+    <div class="tabs" id="tabProg"><button data-v="sq" class="on">Je vois les carrés du /palier</button><button data-v="xp">Je connais mon XP</button></div>
+    <div id="progSq">
+      <div class="lbl">Clique sur le dernier carré bleu que tu vois en tapant <code>/palier</code> :</div>
+      <div class="squares" id="squares"></div>
+      <p class="hint" id="sqHint"></p>
+    </div>
+    <div id="progXp" hidden>
+      <div class="lbl">XP actuelle dans le palier</div><input id="pp" type="number" min="0" value="0">
+    </div>
+  </div>
 
-  <section>
-    <h2>Récapitulatif par palier <span class="note" id="tGradeLbl"></span></h2>
-    <div class="scroll"><table id="tPaliers"></table></div>
-    <p class="note">« Jours à la limite » = XP du palier ÷ limite d'un jour (boost limite compris) : nombre minimal de journées RP pour passer le palier si on remplit sa limite chaque jour.</p>
-  </section>
+  <div class="card">
+    <p class="step"><em>3</em>Ta limite</p>
+    <div class="tabs" id="tabLim"><button data-v="auto" class="on">Je ne connais pas ma limite</button><button data-v="known">Je la connais</button></div>
+    <div id="limAuto">
+      <div class="lbl">Depuis ta dernière mission, combien de journées RP tu t'es connecté ? (la journée d'aujourd'hui compte)</div>
+      <select id="days"></select>
+      <p class="hint" id="limHint"></p>
+    </div>
+    <div id="limKnown" hidden>
+      <div class="lbl">Limite restante (XP) — le staff peut la voir avec <code>/palier &lt;pseudo&gt;</code></div><input id="stock" type="number" min="0" value="0">
+    </div>
+  </div>
 
-  <section>
-    <h2>Comment c'est calculé</h2>
+  <div class="card">
+    <p class="step"><em>4</em>Tes missions</p>
+    <div class="ms" id="ms"></div>
+  </div>
+
+  <div class="card res">
+    <p class="step">Résultat</p>
+    <div class="big" id="rGain">0 XP</div>
+    <div class="small" id="rGainSub"></div>
+    <div class="bar"><i id="rBar"></i></div>
+    <div class="small" id="rBarTxt"></div>
+    <div style="margin-top:10px" id="rKv"></div>
+  </div>
+
+  <details>
+    <summary>Boost serveur en cours ?</summary>
+    <div class="row" style="margin-top:10px">
+      <div><div class="lbl">Boost XP (%)</div><input id="bxp" type="number" min="0" value="0"></div>
+      <div><div class="lbl">Boost limite (%)</div><input id="blim" type="number" min="0" value="0"></div>
+    </div>
+    <p class="hint">Les pourcentages sont annoncés dans le chat quand le serveur est boosté.</p>
+  </details>
+
+  <details>
+    <summary>Tableau de tous les paliers</summary>
+    <div class="scroll"><table id="tP"></table></div>
+    <p class="small">XP par mission pour le grade choisi. « Jours » = nombre minimum de journées RP pour finir le palier en remplissant sa limite chaque jour.</p>
+  </details>
+
+  <details>
+    <summary>Comment ça marche ?</summary>
     <ul>
-      <li><b>XP d'une mission</b> = XP de base × multiplicateur de grade × (1 + boost XP % / 100). Le multiplicateur « palier_7_bonus » s'applique à partir du <b>palier 8</b>. Grade inconnu → ×1. <span class="note">(XpManager.java, l. 118-134)</span></li>
-      <li><b>Limite</b> : ce n'est pas un plafond qui se remet à zéro, c'est un <b>stock</b>. Une fois par journée RP (entre 14:00 et 01:49, à la connexion ou à 14:00 si connecté), le stock reçoit la limite du palier × (1 + boost limite % / 100). Le stock non utilisé se garde. <span class="note">(DailyManager.java, l. 49-85)</span></li>
-      <li>À chaque mission, l'XP est <b>rognée au stock restant</b>, puis retirée du stock. Stock vide = 0 XP (la mission est quand même comptée). <span class="note">(XpManager.java, l. 47-58)</span></li>
-      <li>Au-delà du dernier palier configuré (25), la limite du palier 25 est utilisée. <span class="note">(Settings.java, l. 235-242)</span></li>
-      <li><b>XP pour passer un palier</b> = floor(750 × base<sup>palier</sup>), base 1,5 jusqu'au palier 9, 1,45 pour 10-16 et 20-23, 1,49 / 1,48 / 1,46 pour 17 / 18 / 19, 1,43 pour 24, et 1,43 ÷ 2 à partir de 25. L'XP en trop est gardée, mais on ne monte qu'<b>un palier par gain d'XP</b>. <span class="note">(ShinodaMenu paliers.yml l. 73-82, PalierManager.java l. 187-206 et 691-706)</span></li>
-      <li><b>Plafond animation/ajout</b> (XP donnée par les animations, pas par les missions) = XP du palier ÷ palier, comparé à l'XP reçue aujourd'hui (remise à 0 à 14:00). <span class="note">(XpActions.java l. 33-45, PalierManager.java l. 172-178)</span></li>
-      <li>Les montants « money » de la config ne servent plus (argent versé par ShinodaEconomie).</li>
+      <li><b>XP d'une mission</b> = XP de base × bonus de grade (× boost XP). Le bonus de grade augmente à partir du <b>palier 8</b>.</li>
+      <li><b>La limite se cumule</b> : chaque journée RP (14h → 1h49) où tu te connectes, ta limite augmente de la limite de ton palier. Ce que tu ne dépenses pas est gardé pour plus tard. Un jour sans connexion ne rapporte rien.</li>
+      <li>Une mission ne peut pas te donner plus que ta limite restante : au-delà, l'XP est perdue (la mission compte quand même).</li>
+      <li><b>Les carrés du /palier</b> : 15 carrés, chacun vaut 1/15 de l'XP du palier. Le calcul prend le milieu du carré en cours, donc c'est une estimation.</li>
+      <li>On monte d'un seul palier à la fois ; l'XP en trop est gardée pour le suivant.</li>
     </ul>
-    <p class="note">Source : <a href="https://github.com/Pole-Developpement-SHINODA/shinoda/tree/main/plugins/ShinodaCore">ShinodaCore</a> (config.yml : Missions, Multipliers, Paliers) et ShinodaMenu/paliers.yml — commit <code>e6eb672</code>, décembre 2026. Si la config du serveur change, les valeurs de cette page peuvent ne plus correspondre.</p>
-  </section>
-</main>
+    <p class="small">Calculs repris du plugin <a href="https://github.com/Pole-Developpement-SHINODA/shinoda/tree/main/plugins/ShinodaCore">ShinodaCore</a> (commit <code>e6eb672</code>) : <code>config.yml</code> (Missions, Multipliers, Paliers), <code>XpManager.java</code> l. 24-66 et 118-134, <code>DailyManager.java</code> l. 49-85, <code>Settings.java</code> l. 235-242, <code>PalierCommand.java</code> l. 38-50 et 213-227 ; et ShinodaMenu <code>paliers.yml</code> l. 73-82, <code>PalierManager.java</code> l. 187-206 et 691-706.</p>
+  </details>
+</div>
 <script>
-// === Valeurs de ShinodaCore/src/main/resources/config.yml ===
-const MISSIONS = [["D",350],["C",500],["B",5000],["A",15000],["S",50000],["Training",1250]];
-const MULT = {Genin:[0.5,1.0], Chunin:[0.75,1.25], Jonin:[1.0,1.5], Kage:[1.5,2.0]};
-const LIMITS = {1:2025,2:1518,3:1518,4:1708,5:2050,6:2562,7:3295,8:4324,9:5766,10:5546,11:7311,12:9717,13:13006,
-  14:17512,15:23700,16:32218,17:75711,18:104362,19:137970,20:160000,21:200000,22:250000,23:320000,24:400000,25:500000};
-const MAXP = 25;
-// === ShinodaMenu/src/main/resources/paliers.yml (section xp) ===
-const BASES = [{max:9,base:1.5},{is:17,base:1.49},{is:18,base:1.48},{is:19,base:1.46},{max:23,base:1.45},{is:24,base:1.43},{min:25,base:1.43,divide:2}];
+// ShinodaCore config.yml
+const MISSIONS=[["D",350],["C",500],["B",5000],["A",15000],["S",50000],["Training",1250]];
+const MULT={Genin:[0.5,1.0],Chunin:[0.75,1.25],Jonin:[1.0,1.5],Kage:[1.5,2.0]};
+const LIMITS={1:2025,2:1518,3:1518,4:1708,5:2050,6:2562,7:3295,8:4324,9:5766,10:5546,11:7311,12:9717,13:13006,14:17512,15:23700,16:32218,17:75711,18:104362,19:137970,20:160000,21:200000,22:250000,23:320000,24:400000,25:500000};
+const MAXP=25;
+// ShinodaMenu paliers.yml (xp)
+const BASES=[{max:9,base:1.5},{is:17,base:1.49},{is:18,base:1.48},{is:19,base:1.46},{max:23,base:1.45},{is:24,base:1.43},{min:25,base:1.43,divide:2}];
+function xpMax(p){for(const b of BASES){if((b.is==null||p===b.is)&&(b.max==null||p<=b.max)&&(b.min==null||p>=b.min)){let v=750*Math.pow(b.base,p);if(b.divide)v/=b.divide;return Math.trunc(v);}}return 0;}
+const dailyLimit=p=>LIMITS[p]??(p>MAXP?LIMITS[MAXP]:0);
+const mult=(g,p)=>p>7?MULT[g][1]:MULT[g][0];
+const $=id=>document.getElementById(id);
+const f=n=>Math.floor(n).toLocaleString("fr-FR");
 
-function xpMax(p){ for(const b of BASES){ if((b.is==null||p===b.is)&&(b.max==null||p<=b.max)&&(b.min==null||p>=b.min)){
-  let v=750*Math.pow(b.base,p); if(b.divide) v/=b.divide; return Math.trunc(v);} } return 0; }
-function dailyLimit(p){ return LIMITS[p] ?? (p>MAXP ? LIMITS[MAXP] : 0); }
-function mult(g,p){ const m=MULT[g]; if(!m) return 1; return p>7 ? m[1] : m[0]; }
-function gain(base,g,p,bxp){ return base*mult(g,p)*(1+bxp/100); }
-
-const fmt = n => (Math.round(n*100)/100).toLocaleString("fr-FR");
-const fmt0 = n => Math.floor(n).toLocaleString("fr-FR");
-const $ = id => document.getElementById(id);
-
-$("missions").innerHTML = MISSIONS.map(([k])=>`<label>${k}<input type="number" min="0" value="0" data-m="${k}"></label>`).join("");
-document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",render));
+const st={prog:"sq",lim:"auto",sq:0,n:{}};
+for(let i=1;i<=MAXP;i++)$("palier").add(new Option("Palier "+i,i));
+$("palier").value=5;
+for(let i=1;i<=14;i++)$("days").add(new Option(i===1?"1 journée (aujourd'hui seulement)":i+" journées",i));
+$("squares").innerHTML=Array.from({length:15},(_,i)=>`<b data-i="${i+1}" title="${i+1} carré(s)"></b>`).join("");
+$("squares").onclick=e=>{const i=+e.target.dataset.i;if(!i)return;st.sq=(st.sq===i?i-1:i);render();};
+$("ms").innerHTML=MISSIONS.map(([k])=>{st.n[k]=0;return `<div class="m"><div>Mission <b>${k}</b></div><div class="x" id="x${k}"></div><div class="n" id="n${k}">0</div><div class="ctl"><button data-k="${k}" data-d="-1">−</button><button data-k="${k}" data-d="1">+</button></div></div>`}).join("");
+$("ms").onclick=e=>{const k=e.target.dataset.k;if(!k)return;st.n[k]=Math.max(0,st.n[k]+ +e.target.dataset.d);render();};
+function tabs(id,key,show){$(id).onclick=e=>{const v=e.target.dataset.v;if(!v)return;st[key]=v;[...$(id).children].forEach(b=>b.classList.toggle("on",b.dataset.v===v));show(v);render();};}
+tabs("tabProg","prog",v=>{$("progSq").hidden=v!=="sq";$("progXp").hidden=v!=="xp";});
+tabs("tabLim","lim",v=>{$("limAuto").hidden=v!=="auto";$("limKnown").hidden=v!=="known";});
+document.querySelectorAll("select,input").forEach(e=>e.addEventListener("input",render));
 
 function render(){
-  const p=Math.max(1,parseInt($("palier").value)||1), g=$("grade").value;
-  const bxp=Math.max(0,+$("bxp").value||0), blim=Math.max(0,+$("blim").value||0);
-  const lim=dailyLimit(p)*(1+blim/100);
-  let stock = $("stock").value==="" ? lim : Math.max(0,+$("stock").value);
-  $("stock").placeholder = "auto : "+fmt0(lim);
-  const stock0=stock; let total=0, brut=0; const lines=[];
-  document.querySelectorAll("[data-m]").forEach(inp=>{
-    const n=Math.max(0,parseInt(inp.value)||0); const base=MISSIONS.find(m=>m[0]===inp.dataset.m)[1];
-    for(let i=0;i<n;i++){ const x=gain(base,g,p,bxp); const got=Math.min(x,stock); stock=Math.max(0,stock-got);
-      brut+=x; total+=got; lines.push(`Mission ${inp.dataset.m} #${i+1} : ${fmt(x)} XP prévus → <b>${fmt(got)}</b> reçus${got<x?' <span class="warn">(rognée par la limite)</span>':''}`); }
-  });
-  const pp=Math.max(0,+$("pp").value||0), need=xpMax(p), after=pp+total, pct=Math.min(100,after/need*100);
-  $("kpis").innerHTML = `
-    <div class="kpi"><small>XP gagnée</small><b class="ok">${fmt(total)}</b><small>sur ${fmt(brut)} prévus</small></div>
-    <div class="kpi"><small>Reste dans la limite</small><b>${fmt(stock)}</b><small>sur ${fmt(stock0)} de stock</small></div>
-    <div class="kpi"><small>Limite d'un jour (palier ${p})</small><b>${fmt0(lim)}</b><small>${blim?`boost +${blim}% inclus`:'sans boost'}</small></div>
-    <div class="kpi"><small>Palier ${p} → ${p+1}</small><b>${fmt0(after)} / ${fmt0(need)}</b>
-      <div class="bar"><i style="width:${pct}%"></i></div><small>${after>=need?'<span class="ok">Passage de palier !</span>':'reste '+fmt0(need-after)+' XP'}</small></div>`;
-  const one = MISSIONS.map(([k,b])=>{ const x=gain(b,g,p,bxp); return `${k} : ${fmt(x)} XP → ${x>0?fmt(Math.floor(stock/x)):'–'} de plus possible(s)`; }).join(" · ");
-  $("detail").innerHTML = (lines.length? lines.join("<br>")+"<br><br>":"") + `Multiplicateur : ×${mult(g,p)} · Avec le stock restant : ${one}`;
-
-  // Tableau XP par mission et grade, pour le palier choisi
-  const grades=["Genin","Chunin","Jonin","Kage"];
-  $("tMission").innerHTML = `<tr><th>Mission (palier ${p})</th><th>Base</th>${grades.map(x=>`<th>${x} ×${mult(x,p)}</th>`).join("")}</tr>`+
-    MISSIONS.map(([k,b])=>`<tr><td>${k}</td><td>${fmt(b)}</td>${grades.map(x=>`<td${x===g?' style="color:var(--acc)"':''}>${fmt(gain(b,x,p,bxp))}</td>`).join("")}</tr>`).join("");
-
-  // Récapitulatif par palier, pour le grade choisi
-  $("tGradeLbl").textContent = `— grade ${g==="autre"?"autre (×1)":g}${bxp?`, boost XP +${bxp}%`:""}${blim?`, boost limite +${blim}%`:""}`;
-  let rows=`<tr><th>Palier</th><th>XP pour passer</th><th>Limite / jour</th><th>Jours à la limite</th><th>Mult.</th>${MISSIONS.map(m=>`<th>${m[0]}</th>`).join("")}<th>Plafond anim.</th></tr>`;
-  for(let i=1;i<=MAXP;i++){ const L=dailyLimit(i)*(1+blim/100), X=xpMax(i);
-    rows+=`<tr class="${i===p?'sel':''}"><td>${i}</td><td>${fmt0(X)}</td><td>${fmt0(L)}</td><td>${fmt(Math.ceil(X/L*10)/10)}</td><td>×${mult(g,i)}</td>${MISSIONS.map(([k,b])=>`<td>${fmt(gain(b,g,i,bxp))}</td>`).join("")}<td>${fmt0(X/i)}</td></tr>`; }
-  $("tPaliers").innerHTML=rows;
+  const p=+$("palier").value,g=$("grade").value,bxp=Math.max(0,+$("bxp").value||0),blim=Math.max(0,+$("blim").value||0);
+  const need=xpMax(p),lim=dailyLimit(p)*(1+blim/100),m=mult(g,p)*(1+bxp/100);
+  // Progression
+  [...$("squares").children].forEach((b,i)=>b.classList.toggle("on",i<st.sq));
+  let pp;
+  if(st.prog==="sq"){
+    const lo=need*st.sq/15,hi=st.sq>=15?need:need*(st.sq+1)/15; pp=st.sq>=15?need:(lo+hi)/2;
+    $("sqHint").textContent=st.sq>=15?`15 carrés : palier fini (${f(need)} XP), tu passes au suivant à ta prochaine connexion ou ton prochain gain d'XP.`
+      :`${st.sq} carré(s) bleu(s) = entre ${f(lo)} et ${f(hi)} XP sur ${f(need)}.`;
+  } else pp=Math.max(0,+$("pp").value||0);
+  // Limite
+  let stock;
+  if(st.lim==="auto"){const d=+$("days").value;stock=lim*d;
+    $("limHint").textContent=`Limite estimée : ${f(stock)} XP (${f(lim)} par journée × ${d}). Si tu as déjà fait des missions aujourd'hui, elle est plus basse.`;}
+  else stock=Math.max(0,+$("stock").value||0);
+  // Missions
+  let total=0,brut=0,s=stock,lost=0;
+  for(const[k,b]of MISSIONS){const x=b*m;$("x"+k).textContent=f(x)+" XP";$("n"+k).textContent=st.n[k];
+    for(let i=0;i<st.n[k];i++){const got=Math.min(x,s);s-=got;total+=got;brut+=x;lost+=x-got;}}
+  const after=pp+total;
+  $("rGain").textContent="+"+f(total)+" XP";
+  $("rGainSub").innerHTML=brut===0?"Ajoute des missions avec les boutons +."
+    :lost>0?`<span class="warn">${f(lost)} XP perdus à cause de la limite.</span>`:`<span class="ok">Tout passe dans ta limite.</span>`;
+  $("rBar").style.width=Math.min(100,after/need*100)+"%";
+  $("rBarTxt").textContent=after>=need?"Palier suivant atteint !":`Palier ${p} : ${f(after)} / ${f(need)} XP (${Math.floor(Math.min(15,after/need*15))} carré(s) sur 15)`;
+  const fit=MISSIONS.filter(([k])=>["D","C","B","A","S"].includes(k)).map(([k,b])=>`${k} : ${Math.floor(s/(b*m))}`).join(" · ");
+  $("rKv").innerHTML=[
+    ["Limite restante après",f(s)+" XP"],
+    ["Encore possible sans rien perdre",fit],
+    ["Il manque pour le palier "+(p+1),after>=need?"0 XP":f(need-after)+" XP"],
+    ["Limite gagnée par journée RP",f(lim)+" XP"],
+    ["Bonus de grade",`×${mult(g,p)}`+(bxp?` (+${bxp}% boost)`:"")],
+  ].map(([a,b])=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`).join("");
+  // Tableau
+  let r=`<tr><th>Palier</th><th>XP du palier</th><th>Limite/jour</th><th>Jours</th>${MISSIONS.map(x=>`<th>${x[0]}</th>`).join("")}</tr>`;
+  for(let i=1;i<=MAXP;i++){const L=dailyLimit(i)*(1+blim/100),X=xpMax(i),mm=mult(g,i)*(1+bxp/100);
+    r+=`<tr class="${i===p?"sel":""}"><td>${i}</td><td>${f(X)}</td><td>${f(L)}</td><td>${Math.ceil(X/L)}</td>${MISSIONS.map(([k,b])=>`<td>${f(b*mm)}</td>`).join("")}</tr>`;}
+  $("tP").innerHTML=r;
 }
 render();
 </script>
