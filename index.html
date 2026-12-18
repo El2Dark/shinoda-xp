@@ -4,198 +4,288 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shinoda — Calculateur d'XP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Zen+Antique&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--txt:#e7e9ee;--mut:#9aa1ad;--acc:#f08a24;--ok:#4cc38a;--warn:#e5484d;--sq:#55c7ff;--sqoff:#3a3f4a}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-  .wrap{max-width:720px;margin:auto;padding:24px 16px 48px}
-  h1{margin:0 0 4px;font-size:26px}h1 span{color:var(--acc)}
-  .sub{color:var(--mut);margin:0 0 20px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
-  .step{font-weight:700;margin:0 0 10px}.step em{color:var(--acc);font-style:normal;margin-right:6px}
-  .row{display:flex;gap:10px;flex-wrap:wrap}
-  .row > *{flex:1;min-width:140px}
-  select,input{width:100%;background:#0f1218;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
-  .lbl{color:var(--mut);font-size:14px;margin-bottom:4px}
-  .tabs{display:flex;gap:6px;margin-bottom:12px}
-  .tabs button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:#11141a;color:var(--mut);font:inherit;cursor:pointer}
-  .tabs button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
-  .squares{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
-  .squares b{width:28px;height:28px;border-radius:4px;background:var(--sqoff);cursor:pointer}
-  .squares b.on{background:var(--sq)}
-  .hint{color:var(--mut);font-size:14px;margin:6px 0 0}
-  .ms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .m{background:#11141a;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
-  .m .n{font-size:20px;font-weight:700}
-  .m .x{color:var(--mut);font-size:13px}
-  .m .ctl{display:flex;justify-content:center;gap:8px;margin-top:6px}
-  .m button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#1f232c;color:var(--txt);font-size:18px;cursor:pointer}
-  .res{border-color:var(--acc)}
-  .big{font-size:34px;font-weight:800;color:var(--ok);line-height:1.1}
-  .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
-  .kv:last-child{border:0}.kv span{color:var(--mut)}
-  .bar{height:12px;background:#0b0d11;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin:8px 0 2px}
-  .bar i{display:block;height:100%;background:var(--sq)}
-  .warn{color:var(--warn)}.ok{color:var(--ok)}
-  details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:14px}
-  summary{cursor:pointer;font-weight:700}
-  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;margin-top:10px}
-  th,td{padding:6px;border-bottom:1px solid var(--line);text-align:right}
-  th:first-child,td:first-child{text-align:left}th{color:var(--mut)}
-  tr.sel td{background:#2a1d10}
-  .scroll{overflow:auto}
-  ul{padding-left:20px}li{margin:4px 0}
-  .small{font-size:13px;color:var(--mut)}
-  a{color:var(--sq)}code{background:#0b0d11;padding:1px 5px;border-radius:4px}
+  :root{
+    --ink:#0d0e12; --ink2:#15171d; --ink3:#1d2028; --line:#2b2f3a;
+    --paper:#efe6d2; --mut:#9a958a; --dim:#6b6a66;
+    --red:#e2552d; --red2:#ff7a4d; --gold:#e8b34b; --blue:#55c7ff;
+    --D:#d9d9d9; --C:#5fd38d; --B:#55c7ff; --A:#f0a830; --S:#ff5a5a; --T:#b48cff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--paper);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%,#3a1a10 0%,transparent 60%),radial-gradient(900px 500px at -10% 110%,#16243a 0%,transparent 55%),var(--ink);min-height:100vh}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  .app{max-width:1120px;margin:auto;padding:28px 18px 120px;display:grid;grid-template-columns:1fr 360px;gap:22px;align-items:start}
+  header{grid-column:1/-1;display:flex;align-items:center;gap:16px}
+  .seal{width:54px;height:54px;border-radius:12px;background:var(--red);display:grid;place-items:center;font:28px "Zen Antique",serif;color:#fff;box-shadow:0 6px 24px #e2552d55;transform:rotate(-4deg)}
+  h1{font:30px/1.1 "Zen Antique",serif;margin:0;letter-spacing:.5px}
+  header p{margin:4px 0 0;color:var(--mut)}
+  .panel{background:linear-gradient(180deg,var(--ink2),#121419);border:1px solid var(--line);border-radius:18px;padding:20px 20px 22px;margin-bottom:16px}
+  .h{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 14px}
+  .h b{font:19px "Zen Antique",serif;letter-spacing:.3px}
+  .h b i{font-style:normal;color:var(--red);margin-right:8px}
+  .h small{color:var(--mut)}
+  /* paliers */
+  .pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+  .pal button{height:44px;border-radius:10px;background:var(--ink3);border:1px solid var(--line);font-weight:700;color:var(--mut);transition:.15s}
+  .pal button:hover{border-color:var(--red);color:var(--paper)}
+  .pal button.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 16px #e2552d66;transform:translateY(-1px)}
+  .pal button.b8{position:relative}
+  /* grades */
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .seg button{padding:12px 6px;border-radius:12px;background:var(--ink3);border:1px solid var(--line);text-align:center;transition:.15s}
+  .seg button span{display:block;font-weight:700}
+  .seg button small{color:var(--dim);font-size:12px}
+  .seg button.on{border-color:var(--gold);background:#2a2316;box-shadow:inset 0 0 0 1px var(--gold)}
+  .seg button.on small{color:var(--gold)}
+  /* squares */
+  .mc{background:#000a;border-radius:10px;padding:14px 14px 10px;border:1px solid #000;font-family:ui-monospace,Consolas,monospace}
+  .mc .t{color:#aaa;font-size:14px;margin-bottom:8px}.mc .t span{color:#ffaa00}.mc .t b{color:#fff}
+  .sq{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}
+  .sq button{aspect-ratio:1;border-radius:3px;background:#555;transition:.1s}
+  .sq button.on{background:var(--blue);box-shadow:0 0 10px #55c7ff66}
+  .sq button:hover{outline:2px solid #fff6}
+  .note{color:var(--mut);font-size:13px;margin:10px 0 0}
+  /* days chips */
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{padding:8px 13px;border-radius:999px;background:var(--ink3);border:1px solid var(--line);color:var(--mut);font-weight:500}
+  .chips button.on{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:700}
+  /* missions */
+  .ms{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .m{position:relative;border-radius:14px;padding:14px 10px 12px;background:var(--ink3);border:1px solid var(--line);text-align:center;transition:.12s;user-select:none}
+  .m:hover{transform:translateY(-2px);border-color:var(--c)}
+  .m:active{transform:scale(.97)}
+  .m .r{font:34px/1 "Zen Antique",serif;color:var(--c)}
+  .m .x{font-size:13px;color:var(--mut);margin-top:4px}
+  .m .cnt{position:absolute;top:-8px;right:-8px;min-width:28px;height:28px;padding:0 7px;border-radius:999px;background:var(--c);color:#111;font-weight:900;display:none;place-items:center;box-shadow:0 3px 10px #0008}
+  .m.has{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--ink3))}
+  .m.has .cnt{display:grid}
+  .m .minus{position:absolute;top:-8px;left:-8px;width:26px;height:26px;border-radius:999px;background:var(--ink);border:1px solid var(--line);display:none;place-items:center;font-weight:700;color:var(--mut)}
+  .m.has .minus{display:grid}
+  .m .minus:hover{color:#fff;border-color:#fff}
+  .reset{margin-top:12px;color:var(--mut);font-size:13px;text-decoration:underline}
+  /* boost */
+  .boost{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:14px;background:var(--ink3);border:1px solid var(--line)}
+  .sw{width:46px;height:26px;border-radius:999px;background:#3a3d46;position:relative;flex:none;transition:.2s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+  .boost.on{border-color:var(--gold);background:#2a2316}
+  .boost.on .sw{background:var(--gold)}.boost.on .sw::after{left:23px}
+  .boost b{display:block}.boost small{color:var(--mut)}
+  /* result */
+  aside{position:sticky;top:18px}
+  .res{background:linear-gradient(160deg,#25140e,#141218 60%);border:1px solid #4a2a1c;border-radius:20px;padding:22px}
+  .res .lab{color:var(--mut);font-size:13px;letter-spacing:.5px;text-transform:uppercase}
+  .gain{font:900 46px/1 "Zen Kaku Gothic New";margin:6px 0 4px;color:#fff}
+  .gain span{color:var(--red2)}
+  .loss{font-size:14px;min-height:21px}
+  .loss.bad{color:#ff8a7a}.loss.good{color:var(--C)}
+  .meter{margin:18px 0 6px}
+  .meter .top{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px}
+  .track{height:14px;border-radius:999px;background:#0008;overflow:hidden;position:relative;border:1px solid #fff1}
+  .track i{position:absolute;inset:0 auto 0 0;border-radius:999px;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+  .track .a{background:#e8b34b70}.track .b{background:linear-gradient(90deg,var(--red),var(--gold))}
+  .lim .b{background:linear-gradient(90deg,#3d7bd9,var(--blue))}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .stat{background:#0006;border-radius:12px;padding:10px 12px}
+  .stat small{color:var(--mut);font-size:12px;display:block}
+  .stat b{font-size:18px}
+  .fit{margin-top:14px;font-size:13px;color:var(--mut)}
+  .fit b{color:var(--paper)}
+  details{margin-top:6px}
+  summary{cursor:pointer;color:var(--mut);padding:10px 0;font-weight:500}
+  summary:hover{color:var(--paper)}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--mut);font-weight:500}
+  tr.on td{background:#e2552d22;color:#fff}
+  tr{cursor:pointer}tbody tr:hover td{background:#ffffff08}
+  .tw{overflow:auto;max-height:440px}
+  ul{padding-left:18px;color:var(--mut);font-size:14px}li{margin:5px 0}li b{color:var(--paper)}
+  a{color:var(--blue)}
+  @media (max-width:900px){
+    .app{grid-template-columns:1fr}
+    aside{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:5;padding:0}
+    .res{border-radius:18px 18px 0 0;padding:14px 18px;box-shadow:0 -10px 30px #000a}
+    .res .hide-m{display:none}
+    .gain{font-size:34px}
+    .meter{margin:10px 0 0}
+  }
+  @media (max-width:520px){.ms{grid-template-columns:repeat(2,1fr)}.seg{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Calculateur d'<span>XP</span> — Shinoda</h1>
-  <p class="sub">Combien d'XP tu gagnes avec tes missions, et combien il te reste avant ta limite.</p>
+<div class="app">
+  <header>
+    <div class="seal">忍</div>
+    <div><h1>Calculateur d'XP</h1><p>Shinoda — clique, c'est calculé.</p></div>
+  </header>
 
-  <div class="card">
-    <p class="step"><em>1</em>Ton ninja</p>
-    <div class="row">
-      <div><div class="lbl">Palier</div><select id="palier"></select></div>
-      <div><div class="lbl">Grade</div>
-        <select id="grade"><option>Genin</option><option>Chunin</option><option>Jonin</option><option>Kage</option></select></div>
+  <main>
+    <section class="panel">
+      <div class="h"><b><i>壱</i>Ton palier</b><small id="palInfo"></small></div>
+      <div class="pal" id="pal"></div>
+    </section>
+
+    <section class="panel">
+      <div class="h"><b><i>弐</i>Ton grade</b><small>bonus plus fort dès le palier 8</small></div>
+      <div class="seg" id="grade"></div>
+    </section>
+
+    <section class="panel">
+      <div class="h"><b><i>参</i>Tes carrés du /palier</b><small id="sqInfo"></small></div>
+      <div class="mc">
+        <div class="t">⛩ Palier <b id="mcP">5</b> <span>»</span></div>
+        <div class="sq" id="sq"></div>
+      </div>
+      <p class="note">Tape <b>/palier</b> en jeu et clique sur ton dernier carré bleu (reclique pour enlever).</p>
+    </section>
+
+    <section class="panel">
+      <div class="h"><b><i>肆</i>Ta limite</b><small id="limInfo"></small></div>
+      <div class="note" style="margin:0 0 10px">Depuis ta dernière mission, combien de jours RP t'es-tu connecté ? <span style="color:var(--dim)">(aujourd'hui compris)</span></div>
+      <div class="chips" id="days"></div>
+      <p class="note">Ta limite n'est pas affichée en jeu : chaque jour RP où tu te connectes (14h → 1h49), elle grandit et ce que tu ne dépenses pas est gardé.</p>
+    </section>
+
+    <section class="panel">
+      <div class="h"><b><i>伍</i>Tes missions</b><small>clique pour ajouter</small></div>
+      <div class="ms" id="ms"></div>
+      <button class="reset" id="reset">Tout enlever</button>
+    </section>
+
+    <section class="panel">
+      <button class="boost" id="boost"><span class="sw"></span><span><b>Boost actif</b><small>+20 % d'XP et +20 % de limite</small></span></button>
+    </section>
+
+    <section class="panel">
+      <details>
+        <summary>Tableau de tous les paliers</summary>
+        <div class="tw"><table id="tab"></table></div>
+        <p class="note">XP par mission pour ton grade. « Jours » = jours RP minimum pour finir le palier en utilisant toute sa limite.</p>
+      </details>
+      <details>
+        <summary>Comment c'est calculé ?</summary>
+        <ul>
+          <li><b>XP d'une mission</b> = XP de base × bonus de grade (× 1,2 si boost). Le bonus monte à partir du palier 8.</li>
+          <li><b>Limite</b> : chaque jour RP où tu te connectes, tu gagnes la limite de ton palier (× 1,2 si boost). Elle se cumule.</li>
+          <li>Une mission ne donne jamais plus que la limite qu'il te reste : le surplus est perdu.</li>
+          <li><b>Carrés</b> : 15 carrés = l'XP du palier. On prend le milieu de ton carré, c'est donc une estimation.</li>
+          <li>On ne monte qu'un palier à la fois, l'XP en trop est gardée.</li>
+        </ul>
+        <p class="note">Repris du plugin <a href="https://github.com/Pole-Developpement-SHINODA/shinoda/tree/main/plugins/ShinodaCore">ShinodaCore</a> (commit e6eb672) : config.yml, XpManager.java l. 24-134, DailyManager.java l. 49-85, Settings.java l. 235-242, PalierCommand.java l. 38-50 / 213-227 ; ShinodaMenu paliers.yml l. 73-82, PalierManager.java l. 691-706.</p>
+      </details>
+    </section>
+  </main>
+
+  <aside>
+    <div class="res">
+      <div class="lab">XP gagnée</div>
+      <div class="gain" id="gain">+0</div>
+      <div class="loss" id="loss"></div>
+      <div class="meter lim hide-m">
+        <div class="top"><span>Limite utilisée</span><span id="limTxt"></span></div>
+        <div class="track"><i class="b" id="limBar"></i></div>
+      </div>
+      <div class="meter">
+        <div class="top"><span id="palTxt">Palier</span><span id="palPct"></span></div>
+        <div class="track"><i class="a" id="pBarA"></i><i class="b" id="pBarB"></i></div>
+      </div>
+      <div class="stats hide-m">
+        <div class="stat"><small>Limite restante</small><b id="sRest"></b></div>
+        <div class="stat"><small>Manque pour monter</small><b id="sNeed"></b></div>
+        <div class="stat"><small>Limite par jour</small><b id="sDay"></b></div>
+        <div class="stat"><small>Bonus de grade</small><b id="sMult"></b></div>
+      </div>
+      <div class="fit hide-m" id="fit"></div>
     </div>
-  </div>
-
-  <div class="card">
-    <p class="step"><em>2</em>Ta progression dans le palier</p>
-    <div class="tabs" id="tabProg"><button data-v="sq" class="on">Je vois les carrés du /palier</button><button data-v="xp">Je connais mon XP</button></div>
-    <div id="progSq">
-      <div class="lbl">Clique sur le dernier carré bleu que tu vois en tapant <code>/palier</code> :</div>
-      <div class="squares" id="squares"></div>
-      <p class="hint" id="sqHint"></p>
-    </div>
-    <div id="progXp" hidden>
-      <div class="lbl">XP actuelle dans le palier</div><input id="pp" type="number" min="0" value="0">
-    </div>
-  </div>
-
-  <div class="card">
-    <p class="step"><em>3</em>Ta limite</p>
-    <div class="tabs" id="tabLim"><button data-v="auto" class="on">Je ne connais pas ma limite</button><button data-v="known">Je la connais</button></div>
-    <div id="limAuto">
-      <div class="lbl">Depuis ta dernière mission, combien de journées RP tu t'es connecté ? (la journée d'aujourd'hui compte)</div>
-      <select id="days"></select>
-      <p class="hint" id="limHint"></p>
-    </div>
-    <div id="limKnown" hidden>
-      <div class="lbl">Limite restante (XP) — le staff peut la voir avec <code>/palier &lt;pseudo&gt;</code></div><input id="stock" type="number" min="0" value="0">
-    </div>
-  </div>
-
-  <div class="card">
-    <p class="step"><em>4</em>Tes missions</p>
-    <div class="ms" id="ms"></div>
-  </div>
-
-  <div class="card res">
-    <p class="step">Résultat</p>
-    <div class="big" id="rGain">0 XP</div>
-    <div class="small" id="rGainSub"></div>
-    <div class="bar"><i id="rBar"></i></div>
-    <div class="small" id="rBarTxt"></div>
-    <div style="margin-top:10px" id="rKv"></div>
-  </div>
-
-  <details>
-    <summary>Boost serveur en cours ?</summary>
-    <div class="row" style="margin-top:10px">
-      <div><div class="lbl">Boost XP (%)</div><input id="bxp" type="number" min="0" value="0"></div>
-      <div><div class="lbl">Boost limite (%)</div><input id="blim" type="number" min="0" value="0"></div>
-    </div>
-    <p class="hint">Les pourcentages sont annoncés dans le chat quand le serveur est boosté.</p>
-  </details>
-
-  <details>
-    <summary>Tableau de tous les paliers</summary>
-    <div class="scroll"><table id="tP"></table></div>
-    <p class="small">XP par mission pour le grade choisi. « Jours » = nombre minimum de journées RP pour finir le palier en remplissant sa limite chaque jour.</p>
-  </details>
-
-  <details>
-    <summary>Comment ça marche ?</summary>
-    <ul>
-      <li><b>XP d'une mission</b> = XP de base × bonus de grade (× boost XP). Le bonus de grade augmente à partir du <b>palier 8</b>.</li>
-      <li><b>La limite se cumule</b> : chaque journée RP (14h → 1h49) où tu te connectes, ta limite augmente de la limite de ton palier. Ce que tu ne dépenses pas est gardé pour plus tard. Un jour sans connexion ne rapporte rien.</li>
-      <li>Une mission ne peut pas te donner plus que ta limite restante : au-delà, l'XP est perdue (la mission compte quand même).</li>
-      <li><b>Les carrés du /palier</b> : 15 carrés, chacun vaut 1/15 de l'XP du palier. Le calcul prend le milieu du carré en cours, donc c'est une estimation.</li>
-      <li>On monte d'un seul palier à la fois ; l'XP en trop est gardée pour le suivant.</li>
-    </ul>
-    <p class="small">Calculs repris du plugin <a href="https://github.com/Pole-Developpement-SHINODA/shinoda/tree/main/plugins/ShinodaCore">ShinodaCore</a> (commit <code>e6eb672</code>) : <code>config.yml</code> (Missions, Multipliers, Paliers), <code>XpManager.java</code> l. 24-66 et 118-134, <code>DailyManager.java</code> l. 49-85, <code>Settings.java</code> l. 235-242, <code>PalierCommand.java</code> l. 38-50 et 213-227 ; et ShinodaMenu <code>paliers.yml</code> l. 73-82, <code>PalierManager.java</code> l. 187-206 et 691-706.</p>
-  </details>
+  </aside>
 </div>
+
 <script>
-// ShinodaCore config.yml
+/* ===== Valeurs : ShinodaCore config.yml ===== */
 const MISSIONS=[["D",350],["C",500],["B",5000],["A",15000],["S",50000],["Training",1250]];
+const COL={D:"var(--D)",C:"var(--C)",B:"var(--B)",A:"var(--A)",S:"var(--S)",Training:"var(--T)"};
 const MULT={Genin:[0.5,1.0],Chunin:[0.75,1.25],Jonin:[1.0,1.5],Kage:[1.5,2.0]};
 const LIMITS={1:2025,2:1518,3:1518,4:1708,5:2050,6:2562,7:3295,8:4324,9:5766,10:5546,11:7311,12:9717,13:13006,14:17512,15:23700,16:32218,17:75711,18:104362,19:137970,20:160000,21:200000,22:250000,23:320000,24:400000,25:500000};
-const MAXP=25;
-// ShinodaMenu paliers.yml (xp)
+const MAXP=25, BOOST=20;
+/* ===== ShinodaMenu paliers.yml (xp) ===== */
 const BASES=[{max:9,base:1.5},{is:17,base:1.49},{is:18,base:1.48},{is:19,base:1.46},{max:23,base:1.45},{is:24,base:1.43},{min:25,base:1.43,divide:2}];
 function xpMax(p){for(const b of BASES){if((b.is==null||p===b.is)&&(b.max==null||p<=b.max)&&(b.min==null||p>=b.min)){let v=750*Math.pow(b.base,p);if(b.divide)v/=b.divide;return Math.trunc(v);}}return 0;}
 const dailyLimit=p=>LIMITS[p]??(p>MAXP?LIMITS[MAXP]:0);
 const mult=(g,p)=>p>7?MULT[g][1]:MULT[g][0];
+
 const $=id=>document.getElementById(id);
 const f=n=>Math.floor(n).toLocaleString("fr-FR");
+const S={p:5,g:"Genin",sq:0,days:1,boost:false,n:Object.fromEntries(MISSIONS.map(m=>[m[0],0]))};
 
-const st={prog:"sq",lim:"auto",sq:0,n:{}};
-for(let i=1;i<=MAXP;i++)$("palier").add(new Option("Palier "+i,i));
-$("palier").value=5;
-for(let i=1;i<=14;i++)$("days").add(new Option(i===1?"1 journée (aujourd'hui seulement)":i+" journées",i));
-$("squares").innerHTML=Array.from({length:15},(_,i)=>`<b data-i="${i+1}" title="${i+1} carré(s)"></b>`).join("");
-$("squares").onclick=e=>{const i=+e.target.dataset.i;if(!i)return;st.sq=(st.sq===i?i-1:i);render();};
-$("ms").innerHTML=MISSIONS.map(([k])=>{st.n[k]=0;return `<div class="m"><div>Mission <b>${k}</b></div><div class="x" id="x${k}"></div><div class="n" id="n${k}">0</div><div class="ctl"><button data-k="${k}" data-d="-1">−</button><button data-k="${k}" data-d="1">+</button></div></div>`}).join("");
-$("ms").onclick=e=>{const k=e.target.dataset.k;if(!k)return;st.n[k]=Math.max(0,st.n[k]+ +e.target.dataset.d);render();};
-function tabs(id,key,show){$(id).onclick=e=>{const v=e.target.dataset.v;if(!v)return;st[key]=v;[...$(id).children].forEach(b=>b.classList.toggle("on",b.dataset.v===v));show(v);render();};}
-tabs("tabProg","prog",v=>{$("progSq").hidden=v!=="sq";$("progXp").hidden=v!=="xp";});
-tabs("tabLim","lim",v=>{$("limAuto").hidden=v!=="auto";$("limKnown").hidden=v!=="known";});
-document.querySelectorAll("select,input").forEach(e=>e.addEventListener("input",render));
+$("pal").innerHTML=Array.from({length:MAXP},(_,i)=>`<button data-p="${i+1}">${i+1}</button>`).join("");
+$("pal").onclick=e=>{const p=+e.target.dataset.p;if(p){S.p=p;render();}};
+$("grade").innerHTML=Object.keys(MULT).map(g=>`<button data-g="${g}"><span>${g}</span><small></small></button>`).join("");
+$("grade").onclick=e=>{const b=e.target.closest("[data-g]");if(b){S.g=b.dataset.g;render();}};
+$("sq").innerHTML=Array.from({length:15},(_,i)=>`<button data-i="${i+1}" aria-label="${i+1} carrés"></button>`).join("");
+$("sq").onclick=e=>{const i=+e.target.dataset.i;if(i){S.sq=S.sq===i?i-1:i;render();}};
+$("days").innerHTML=[1,2,3,4,5,6,7].map(d=>`<button data-d="${d}">${d===1?"Aujourd'hui":d+" jours"}</button>`).join("");
+$("days").onclick=e=>{const d=+e.target.dataset.d;if(d){S.days=d;render();}};
+$("ms").innerHTML=MISSIONS.map(([k])=>`<div class="m" data-k="${k}" style="--c:${COL[k]}" role="button" tabindex="0">
+  <span class="minus" data-minus="${k}" title="Retirer">−</span><span class="cnt" id="c${k}"></span>
+  <div class="r">${k==="Training"?"T":k}</div><div class="x" id="x${k}"></div></div>`).join("");
+$("ms").onclick=e=>{const mn=e.target.dataset.minus;if(mn){S.n[mn]=Math.max(0,S.n[mn]-1);return render();}
+  const m=e.target.closest("[data-k]");if(m){S.n[m.dataset.k]++;render();}};
+$("ms").oncontextmenu=e=>{const m=e.target.closest("[data-k]");if(m){e.preventDefault();S.n[m.dataset.k]=Math.max(0,S.n[m.dataset.k]-1);render();}};
+$("reset").onclick=()=>{for(const k in S.n)S.n[k]=0;render();};
+$("boost").onclick=()=>{S.boost=!S.boost;render();};
+$("tab").onclick=e=>{const tr=e.target.closest("[data-p]");if(tr){S.p=+tr.dataset.p;render();window.scrollTo({top:0});}};
 
 function render(){
-  const p=+$("palier").value,g=$("grade").value,bxp=Math.max(0,+$("bxp").value||0),blim=Math.max(0,+$("blim").value||0);
-  const need=xpMax(p),lim=dailyLimit(p)*(1+blim/100),m=mult(g,p)*(1+bxp/100);
-  // Progression
-  [...$("squares").children].forEach((b,i)=>b.classList.toggle("on",i<st.sq));
-  let pp;
-  if(st.prog==="sq"){
-    const lo=need*st.sq/15,hi=st.sq>=15?need:need*(st.sq+1)/15; pp=st.sq>=15?need:(lo+hi)/2;
-    $("sqHint").textContent=st.sq>=15?`15 carrés : palier fini (${f(need)} XP), tu passes au suivant à ta prochaine connexion ou ton prochain gain d'XP.`
-      :`${st.sq} carré(s) bleu(s) = entre ${f(lo)} et ${f(hi)} XP sur ${f(need)}.`;
-  } else pp=Math.max(0,+$("pp").value||0);
-  // Limite
-  let stock;
-  if(st.lim==="auto"){const d=+$("days").value;stock=lim*d;
-    $("limHint").textContent=`Limite estimée : ${f(stock)} XP (${f(lim)} par journée × ${d}). Si tu as déjà fait des missions aujourd'hui, elle est plus basse.`;}
-  else stock=Math.max(0,+$("stock").value||0);
-  // Missions
-  let total=0,brut=0,s=stock,lost=0;
-  for(const[k,b]of MISSIONS){const x=b*m;$("x"+k).textContent=f(x)+" XP";$("n"+k).textContent=st.n[k];
-    for(let i=0;i<st.n[k];i++){const got=Math.min(x,s);s-=got;total+=got;brut+=x;lost+=x-got;}}
-  const after=pp+total;
-  $("rGain").textContent="+"+f(total)+" XP";
-  $("rGainSub").innerHTML=brut===0?"Ajoute des missions avec les boutons +."
-    :lost>0?`<span class="warn">${f(lost)} XP perdus à cause de la limite.</span>`:`<span class="ok">Tout passe dans ta limite.</span>`;
-  $("rBar").style.width=Math.min(100,after/need*100)+"%";
-  $("rBarTxt").textContent=after>=need?"Palier suivant atteint !":`Palier ${p} : ${f(after)} / ${f(need)} XP (${Math.floor(Math.min(15,after/need*15))} carré(s) sur 15)`;
-  const fit=MISSIONS.filter(([k])=>["D","C","B","A","S"].includes(k)).map(([k,b])=>`${k} : ${Math.floor(s/(b*m))}`).join(" · ");
-  $("rKv").innerHTML=[
-    ["Limite restante après",f(s)+" XP"],
-    ["Encore possible sans rien perdre",fit],
-    ["Il manque pour le palier "+(p+1),after>=need?"0 XP":f(need-after)+" XP"],
-    ["Limite gagnée par journée RP",f(lim)+" XP"],
-    ["Bonus de grade",`×${mult(g,p)}`+(bxp?` (+${bxp}% boost)`:"")],
-  ].map(([a,b])=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`).join("");
-  // Tableau
-  let r=`<tr><th>Palier</th><th>XP du palier</th><th>Limite/jour</th><th>Jours</th>${MISSIONS.map(x=>`<th>${x[0]}</th>`).join("")}</tr>`;
-  for(let i=1;i<=MAXP;i++){const L=dailyLimit(i)*(1+blim/100),X=xpMax(i),mm=mult(g,i)*(1+bxp/100);
-    r+=`<tr class="${i===p?"sel":""}"><td>${i}</td><td>${f(X)}</td><td>${f(L)}</td><td>${Math.ceil(X/L)}</td>${MISSIONS.map(([k,b])=>`<td>${f(b*mm)}</td>`).join("")}</tr>`;}
-  $("tP").innerHTML=r;
+  const {p,g}=S,bk=S.boost?1+BOOST/100:1;
+  const need=xpMax(p),lim=dailyLimit(p)*bk,m=mult(g,p)*bk;
+  // états visuels
+  document.querySelectorAll("#pal button").forEach(b=>b.classList.toggle("on",+b.dataset.p===p));
+  document.querySelectorAll("#grade button").forEach(b=>{b.classList.toggle("on",b.dataset.g===S.g);b.querySelector("small").textContent="×"+mult(b.dataset.g,p);});
+  document.querySelectorAll("#sq button").forEach((b,i)=>b.classList.toggle("on",i<S.sq));
+  document.querySelectorAll("#days button").forEach(b=>b.classList.toggle("on",+b.dataset.d===S.days));
+  $("boost").classList.toggle("on",S.boost);
+  $("mcP").textContent=p;
+  $("palInfo").textContent=f(need)+" XP pour passer";
+  // progression estimée (milieu du carré)
+  const lo=need*S.sq/15, hi=S.sq>=15?need:need*(S.sq+1)/15, pp=S.sq>=15?need:(lo+hi)/2;
+  $("sqInfo").textContent=S.sq>=15?"palier fini":`≈ ${f(lo)} à ${f(hi)} XP`;
+  // limite estimée
+  const stock=lim*S.days;
+  $("limInfo").textContent=`≈ ${f(stock)} XP`;
+  // missions
+  let s=stock,total=0,brut=0;
+  for(const[k,b]of MISSIONS){const x=b*m;$("x"+k).textContent=f(x)+" XP";$("c"+k).textContent="×"+S.n[k];
+    document.querySelector(`.m[data-k="${k}"]`).classList.toggle("has",S.n[k]>0);
+    for(let i=0;i<S.n[k];i++){const got=Math.min(x,s);s-=got;total+=got;brut+=x;}}
+  const lost=brut-total, after=pp+total;
+  $("gain").innerHTML=`<span>+</span>${f(total)}`;
+  const L=$("loss");
+  L.className="loss "+(brut===0?"":lost>0?"bad":"good");
+  L.textContent=brut===0?"Ajoute des missions à gauche.":lost>0?`${f(lost)} XP perdus : limite atteinte`:"Tout passe dans ta limite ✓";
+  $("limTxt").textContent=`${f(stock-s)} / ${f(stock)}`;
+  $("limBar").style.width=(stock?((stock-s)/stock*100):0)+"%";
+  const pa=Math.min(100,pp/need*100), pb=Math.min(100,after/need*100);
+  $("palTxt").textContent=after>=need?`Palier ${p} → ${p+1} atteint !`:`Palier ${p} → ${p+1}`;
+  $("palPct").textContent=Math.floor(Math.min(15,after/need*15))+" / 15 carrés";
+  $("pBarA").style.width=pb+"%"; $("pBarB").style.width=pa+"%";
+  $("pBarB").style.left="0";
+  $("sRest").textContent=f(s);
+  $("sNeed").textContent=after>=need?"0":f(need-after);
+  $("sDay").textContent=f(lim);
+  $("sMult").textContent="×"+mult(g,p)+(S.boost?" +20%":"");
+  const fit=MISSIONS.slice(0,5).map(([k,b])=>`${k} <b>${Math.floor(s/(b*m))}</b>`).join(" · ");
+  $("fit").innerHTML=`Encore possible sans rien perdre : ${fit}`;
+  // tableau
+  let r=`<thead><tr><th>Palier</th><th>XP palier</th><th>Limite/j</th><th>Jours</th>${MISSIONS.map(x=>`<th>${x[0]==="Training"?"T":x[0]}</th>`).join("")}</tr></thead><tbody>`;
+  for(let i=1;i<=MAXP;i++){const Li=dailyLimit(i)*bk,X=xpMax(i),mm=mult(g,i)*bk;
+    r+=`<tr data-p="${i}" class="${i===p?"on":""}"><td>${i}</td><td>${f(X)}</td><td>${f(Li)}</td><td>${Math.ceil(X/Li)}</td>${MISSIONS.map(([k,b])=>`<td>${f(b*mm)}</td>`).join("")}</tr>`;}
+  $("tab").innerHTML=r+"</tbody>";
 }
 render();
 </script>
