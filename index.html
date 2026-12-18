@@ -82,6 +82,10 @@
   details.opt summary small{color:var(--mut);font-size:13px}
   details.opt[open]{border-color:#3d7bd9}
   details.opt[open] .sw{background:var(--blue)}details.opt[open] .sw::after{left:23px}
+  .lbl{color:var(--mut);font-size:14px;margin-bottom:8px}
+  .xprow{display:flex;gap:8px}.clr{width:52px;border-radius:12px;background:var(--ink3);border:1px solid var(--line);color:var(--mut)}.clr:hover{color:#fff}
+  .or{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:13px;margin:16px 0 12px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+  #sqBox.off{opacity:.45}
   .xpin{width:100%;background:var(--ink3);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--paper);font:700 20px "Zen Kaku Gothic New",sans-serif;outline:none}
   .xpin:focus{border-color:var(--red)}
   /* result */
@@ -141,14 +145,20 @@
     </section>
 
     <section class="panel">
+      <button class="boost" id="boost"><span class="sw"></span><span><b>Boost actif</b><small>+20 % d'XP et +20 % de limite</small></span></button>
+    </section>
+
+    <section class="panel">
       <div class="h"><b><i>弐</i>Ton grade</b><small>bonus plus fort dès le palier 8</small></div>
       <div class="seg" id="grade"></div>
     </section>
 
     <section class="panel">
       <div class="h"><b><i>参</i>Ton XP actuelle</b><small id="sqInfo"></small></div>
-      <div class="chips" id="ppMode" style="margin-bottom:12px"><button data-v="sq" class="on">Je vois les carrés du /palier</button><button data-v="xp">Je connais mon XP</button></div>
-      <div id="xpBox" hidden><input id="ppIn" type="number" min="0" inputmode="numeric" placeholder="Ton XP dans le palier, ex : 12000" class="xpin"><p class="note" id="xpNote"></p></div>
+      <div class="lbl">Tape ton XP (celle du palier en cours) :</div>
+      <div class="xprow"><input id="ppIn" type="text" inputmode="numeric" autocomplete="off" placeholder="ex : 12 000" class="xpin"><button id="ppClear" class="clr" title="Effacer">✕</button></div>
+      <p class="note" id="xpNote"></p>
+      <div class="or"><span>ou, si tu ne la connais pas</span></div>
       <div id="sqBox"><div class="mc">
         <div class="t">⛩ Palier <b id="mcP">5</b> <span>»</span></div>
         <div class="sq" id="sq"></div>
@@ -168,10 +178,6 @@
       <div class="chips" id="days"></div>
       <p class="note">Ta limite n'est pas affichée en jeu : chaque jour RP où tu te connectes (14h → 1h49), elle grandit et ce que tu ne dépenses pas est gardé.</p>
     </details>
-
-    <section class="panel">
-      <button class="boost" id="boost"><span class="sw"></span><span><b>Boost actif</b><small>+20 % d'XP et +20 % de limite</small></span></button>
-    </section>
 
     <section class="panel">
       <details>
@@ -232,7 +238,7 @@ const mult=(g,p)=>p>7?MULT[g][1]:MULT[g][0];
 
 const $=id=>document.getElementById(id);
 const f=n=>Math.floor(n).toLocaleString("fr-FR");
-const S={pm:"sq",ppv:0,p:5,g:"Genin",sq:0,days:1,limOn:false,boost:false,n:Object.fromEntries(MISSIONS.map(m=>[m[0],0]))};
+const S={ppv:null,p:5,g:"Genin",sq:0,days:1,limOn:false,boost:false,n:Object.fromEntries(MISSIONS.map(m=>[m[0],0]))};
 
 $("pal").innerHTML=Array.from({length:MAXP},(_,i)=>`<button data-p="${i+1}">${i+1}</button>`).join("");
 $("pal").onclick=e=>{const p=+e.target.dataset.p;if(p){S.p=p;render();}};
@@ -250,8 +256,13 @@ $("ms").onclick=e=>{const mn=e.target.dataset.minus;if(mn){S.n[mn]=Math.max(0,S.
 $("ms").oncontextmenu=e=>{const m=e.target.closest("[data-k]");if(m){e.preventDefault();S.n[m.dataset.k]=Math.max(0,S.n[m.dataset.k]-1);render();}};
 $("reset").onclick=()=>{for(const k in S.n)S.n[k]=0;render();};
 $("limD").addEventListener("toggle",()=>{S.limOn=$("limD").open;render();});
-$("ppMode").onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.pm=v;document.querySelectorAll("#ppMode button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("xpBox").hidden=v!=="xp";$("sqBox").hidden=v!=="sq";if(v==="xp")$("ppIn").focus();render();};
-$("ppIn").oninput=()=>{S.ppv=Math.max(0,+$("ppIn").value||0);render();};
+function parseXp(t){t=String(t).toLowerCase().replace(/\s|\u202f|\u00a0/g,"");if(!t)return null;
+  let k=1;if(/k$/.test(t)){k=1000;t=t.slice(0,-1);}else if(/m$/.test(t)){k=1e6;t=t.slice(0,-1);}
+  if(k>1)t=t.replace(",",".");else t=t.replace(/[.,](?=\d{3}(\D|$))/g,"").replace(",",".");
+  const n=parseFloat(t);return isFinite(n)&&n>=0?n*k:null;}
+["input","change","keyup"].forEach(ev=>$("ppIn").addEventListener(ev,()=>{S.ppv=parseXp($("ppIn").value);render();}));
+$("ppClear").onclick=()=>{$("ppIn").value="";S.ppv=null;render();};
+$("sq").addEventListener("click",()=>{$("ppIn").value="";S.ppv=null;},true);
 $("boost").onclick=()=>{S.boost=!S.boost;render();};
 $("tab").onclick=e=>{const tr=e.target.closest("[data-p]");if(tr){S.p=+tr.dataset.p;render();window.scrollTo({top:0});}};
 
@@ -268,8 +279,12 @@ function render(){
   $("palInfo").textContent=f(need)+" XP pour passer";
   // progression estimée (milieu du carré)
   const lo=need*S.sq/15, hi=S.sq>=15?need:need*(S.sq+1)/15;
-  const pp=S.pm==="xp"?S.ppv:(S.sq>=15?need:(lo+hi)/2);
-  $("sqInfo").textContent=S.pm==="xp"?`${f(pp)} / ${f(need)} XP`:S.sq>=15?"palier fini":`≈ ${f(lo)} à ${f(hi)} XP`;
+  const typed=S.ppv!=null;
+  const pp=typed?S.ppv:(S.sq>=15?need:(lo+hi)/2);
+  $("sqBox").classList.toggle("off",typed);
+  if(typed)document.querySelectorAll("#sq button").forEach((b,i)=>b.classList.toggle("on",i<Math.floor(Math.min(15,pp/need*15))));
+  $("sqInfo").textContent=typed?`${f(pp)} / ${f(need)} XP`:S.sq>=15?"palier fini":S.sq?`≈ ${f(lo)} à ${f(hi)} XP`:"";
+  $("xpNote").style.display=typed?"":"none";
   $("xpNote").textContent=pp>=need?`Tu as déjà assez pour passer le palier ${p+1} (${f(need)} XP).`:`Il te manque ${f(need-pp)} XP pour le palier ${p+1}.`;
   // limite estimée
   const stock=S.limOn?lim*S.days:Infinity;
