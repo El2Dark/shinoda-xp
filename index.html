@@ -75,6 +75,13 @@
   .boost.on{border-color:var(--gold);background:#2a2316}
   .boost.on .sw{background:var(--gold)}.boost.on .sw::after{left:23px}
   .boost b{display:block}.boost small{color:var(--mut)}
+  details.opt{margin-top:0}
+  details.opt summary{list-style:none;display:flex;align-items:center;gap:14px;padding:0;color:var(--paper)}
+  details.opt summary::-webkit-details-marker{display:none}
+  details.opt summary b{display:block;font:19px "Zen Antique",serif}
+  details.opt summary small{color:var(--mut);font-size:13px}
+  details.opt[open]{border-color:#3d7bd9}
+  details.opt[open] .sw{background:var(--blue)}details.opt[open] .sw::after{left:23px}
   /* result */
   aside{position:sticky;top:18px}
   .res{background:linear-gradient(160deg,#25140e,#141218 60%);border:1px solid #4a2a1c;border-radius:20px;padding:22px}
@@ -146,17 +153,17 @@
     </section>
 
     <section class="panel">
-      <div class="h"><b><i>肆</i>Ta limite</b><small id="limInfo"></small></div>
-      <div class="note" style="margin:0 0 10px">Depuis ta dernière mission, combien de jours RP t'es-tu connecté ? <span style="color:var(--dim)">(aujourd'hui compris)</span></div>
-      <div class="chips" id="days"></div>
-      <p class="note">Ta limite n'est pas affichée en jeu : chaque jour RP où tu te connectes (14h → 1h49), elle grandit et ce que tu ne dépenses pas est gardé.</p>
-    </section>
-
-    <section class="panel">
-      <div class="h"><b><i>伍</i>Tes missions</b><small>clique pour ajouter</small></div>
+      <div class="h"><b><i>肆</i>Tes missions</b><small>clique pour ajouter</small></div>
       <div class="ms" id="ms"></div>
       <button class="reset" id="reset">Tout enlever</button>
     </section>
+
+    <details class="panel opt" id="limD">
+      <summary><span class="sw"></span><span><b>Compter ma limite</b><small id="limInfo">optionnel — sinon on calcule juste l'XP</small></span></summary>
+      <div class="note" style="margin:14px 0 10px">Depuis ta dernière mission, combien de jours RP t'es-tu connecté ? <span style="color:var(--dim)">(aujourd'hui compris)</span></div>
+      <div class="chips" id="days"></div>
+      <p class="note">Ta limite n'est pas affichée en jeu : chaque jour RP où tu te connectes (14h → 1h49), elle grandit et ce que tu ne dépenses pas est gardé.</p>
+    </details>
 
     <section class="panel">
       <button class="boost" id="boost"><span class="sw"></span><span><b>Boost actif</b><small>+20 % d'XP et +20 % de limite</small></span></button>
@@ -221,7 +228,7 @@ const mult=(g,p)=>p>7?MULT[g][1]:MULT[g][0];
 
 const $=id=>document.getElementById(id);
 const f=n=>Math.floor(n).toLocaleString("fr-FR");
-const S={p:5,g:"Genin",sq:0,days:1,boost:false,n:Object.fromEntries(MISSIONS.map(m=>[m[0],0]))};
+const S={p:5,g:"Genin",sq:0,days:1,limOn:false,boost:false,n:Object.fromEntries(MISSIONS.map(m=>[m[0],0]))};
 
 $("pal").innerHTML=Array.from({length:MAXP},(_,i)=>`<button data-p="${i+1}">${i+1}</button>`).join("");
 $("pal").onclick=e=>{const p=+e.target.dataset.p;if(p){S.p=p;render();}};
@@ -238,6 +245,7 @@ $("ms").onclick=e=>{const mn=e.target.dataset.minus;if(mn){S.n[mn]=Math.max(0,S.
   const m=e.target.closest("[data-k]");if(m){S.n[m.dataset.k]++;render();}};
 $("ms").oncontextmenu=e=>{const m=e.target.closest("[data-k]");if(m){e.preventDefault();S.n[m.dataset.k]=Math.max(0,S.n[m.dataset.k]-1);render();}};
 $("reset").onclick=()=>{for(const k in S.n)S.n[k]=0;render();};
+$("limD").addEventListener("toggle",()=>{S.limOn=$("limD").open;render();});
 $("boost").onclick=()=>{S.boost=!S.boost;render();};
 $("tab").onclick=e=>{const tr=e.target.closest("[data-p]");if(tr){S.p=+tr.dataset.p;render();window.scrollTo({top:0});}};
 
@@ -256,8 +264,10 @@ function render(){
   const lo=need*S.sq/15, hi=S.sq>=15?need:need*(S.sq+1)/15, pp=S.sq>=15?need:(lo+hi)/2;
   $("sqInfo").textContent=S.sq>=15?"palier fini":`≈ ${f(lo)} à ${f(hi)} XP`;
   // limite estimée
-  const stock=lim*S.days;
-  $("limInfo").textContent=`≈ ${f(stock)} XP`;
+  const stock=S.limOn?lim*S.days:Infinity;
+  $("limInfo").textContent=S.limOn?`Limite estimée ≈ ${f(stock)} XP`:"optionnel — sinon on calcule juste l'XP";
+  document.querySelector(".meter.lim").style.display=S.limOn?"":"none";
+  $("fit").style.display=S.limOn?"":"none";
   // missions
   let s=stock,total=0,brut=0;
   for(const[k,b]of MISSIONS){const x=b*m;$("x"+k).textContent=f(x)+" XP";$("c"+k).textContent="×"+S.n[k];
@@ -266,8 +276,8 @@ function render(){
   const lost=brut-total, after=pp+total;
   $("gain").innerHTML=`<span>+</span>${f(total)}`;
   const L=$("loss");
-  L.className="loss "+(brut===0?"":lost>0?"bad":"good");
-  L.textContent=brut===0?"Ajoute des missions à gauche.":lost>0?`${f(lost)} XP perdus : limite atteinte`:"Tout passe dans ta limite ✓";
+  L.className="loss "+(brut===0||!S.limOn?"":lost>0?"bad":"good");
+  L.textContent=brut===0?"Ajoute des missions à gauche.":lost>0?`${f(lost)} XP perdus : limite atteinte`:S.limOn?"Tout passe dans ta limite ✓":"Sans compter la limite";
   $("limTxt").textContent=`${f(stock-s)} / ${f(stock)}`;
   $("limBar").style.width=(stock?((stock-s)/stock*100):0)+"%";
   const pa=Math.min(100,pp/need*100), pb=Math.min(100,after/need*100);
@@ -275,7 +285,7 @@ function render(){
   $("palPct").textContent=Math.floor(Math.min(15,after/need*15))+" / 15 carrés";
   $("pBarA").style.width=pb+"%"; $("pBarB").style.width=pa+"%";
   $("pBarB").style.left="0";
-  $("sRest").textContent=f(s);
+  $("sRest").textContent=S.limOn?f(s):"—";
   $("sNeed").textContent=after>=need?"0":f(need-after);
   $("sDay").textContent=f(lim);
   $("sMult").textContent="×"+mult(g,p)+(S.boost?" +20%":"");
