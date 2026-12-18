@@ -82,6 +82,8 @@
   details.opt summary small{color:var(--mut);font-size:13px}
   details.opt[open]{border-color:#3d7bd9}
   details.opt[open] .sw{background:var(--blue)}details.opt[open] .sw::after{left:23px}
+  .xpin{width:100%;background:var(--ink3);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--paper);font:700 20px "Zen Kaku Gothic New",sans-serif;outline:none}
+  .xpin:focus{border-color:var(--red)}
   /* result */
   aside{position:sticky;top:18px}
   .res{background:linear-gradient(160deg,#25140e,#141218 60%);border:1px solid #4a2a1c;border-radius:20px;padding:22px}
@@ -144,12 +146,14 @@
     </section>
 
     <section class="panel">
-      <div class="h"><b><i>参</i>Tes carrés du /palier</b><small id="sqInfo"></small></div>
-      <div class="mc">
+      <div class="h"><b><i>参</i>Ton XP actuelle</b><small id="sqInfo"></small></div>
+      <div class="chips" id="ppMode" style="margin-bottom:12px"><button data-v="sq" class="on">Je vois les carrés du /palier</button><button data-v="xp">Je connais mon XP</button></div>
+      <div id="xpBox" hidden><input id="ppIn" type="number" min="0" inputmode="numeric" placeholder="Ton XP dans le palier, ex : 12000" class="xpin"><p class="note" id="xpNote"></p></div>
+      <div id="sqBox"><div class="mc">
         <div class="t">⛩ Palier <b id="mcP">5</b> <span>»</span></div>
         <div class="sq" id="sq"></div>
       </div>
-      <p class="note">Tape <b>/palier</b> en jeu et clique sur ton dernier carré bleu (reclique pour enlever).</p>
+      <p class="note">Tape <b>/palier</b> en jeu et clique sur ton dernier carré bleu (reclique pour enlever).</p></div>
     </section>
 
     <section class="panel">
@@ -228,7 +232,7 @@ const mult=(g,p)=>p>7?MULT[g][1]:MULT[g][0];
 
 const $=id=>document.getElementById(id);
 const f=n=>Math.floor(n).toLocaleString("fr-FR");
-const S={p:5,g:"Genin",sq:0,days:1,limOn:false,boost:false,n:Object.fromEntries(MISSIONS.map(m=>[m[0],0]))};
+const S={pm:"sq",ppv:0,p:5,g:"Genin",sq:0,days:1,limOn:false,boost:false,n:Object.fromEntries(MISSIONS.map(m=>[m[0],0]))};
 
 $("pal").innerHTML=Array.from({length:MAXP},(_,i)=>`<button data-p="${i+1}">${i+1}</button>`).join("");
 $("pal").onclick=e=>{const p=+e.target.dataset.p;if(p){S.p=p;render();}};
@@ -246,6 +250,8 @@ $("ms").onclick=e=>{const mn=e.target.dataset.minus;if(mn){S.n[mn]=Math.max(0,S.
 $("ms").oncontextmenu=e=>{const m=e.target.closest("[data-k]");if(m){e.preventDefault();S.n[m.dataset.k]=Math.max(0,S.n[m.dataset.k]-1);render();}};
 $("reset").onclick=()=>{for(const k in S.n)S.n[k]=0;render();};
 $("limD").addEventListener("toggle",()=>{S.limOn=$("limD").open;render();});
+$("ppMode").onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.pm=v;document.querySelectorAll("#ppMode button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("xpBox").hidden=v!=="xp";$("sqBox").hidden=v!=="sq";if(v==="xp")$("ppIn").focus();render();};
+$("ppIn").oninput=()=>{S.ppv=Math.max(0,+$("ppIn").value||0);render();};
 $("boost").onclick=()=>{S.boost=!S.boost;render();};
 $("tab").onclick=e=>{const tr=e.target.closest("[data-p]");if(tr){S.p=+tr.dataset.p;render();window.scrollTo({top:0});}};
 
@@ -261,8 +267,10 @@ function render(){
   $("mcP").textContent=p;
   $("palInfo").textContent=f(need)+" XP pour passer";
   // progression estimée (milieu du carré)
-  const lo=need*S.sq/15, hi=S.sq>=15?need:need*(S.sq+1)/15, pp=S.sq>=15?need:(lo+hi)/2;
-  $("sqInfo").textContent=S.sq>=15?"palier fini":`≈ ${f(lo)} à ${f(hi)} XP`;
+  const lo=need*S.sq/15, hi=S.sq>=15?need:need*(S.sq+1)/15;
+  const pp=S.pm==="xp"?S.ppv:(S.sq>=15?need:(lo+hi)/2);
+  $("sqInfo").textContent=S.pm==="xp"?`${f(pp)} / ${f(need)} XP`:S.sq>=15?"palier fini":`≈ ${f(lo)} à ${f(hi)} XP`;
+  $("xpNote").textContent=pp>=need?`Tu as déjà assez pour passer le palier ${p+1} (${f(need)} XP).`:`Il te manque ${f(need-pp)} XP pour le palier ${p+1}.`;
   // limite estimée
   const stock=S.limOn?lim*S.days:Infinity;
   $("limInfo").textContent=S.limOn?`Limite estimée ≈ ${f(stock)} XP`:"optionnel — sinon on calcule juste l'XP";
